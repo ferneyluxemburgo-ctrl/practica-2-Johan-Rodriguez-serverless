@@ -1,15 +1,45 @@
 JavaScript
-const express = require('express');
-const app = express();
-const port = 3000;
+// index.js
+exports.handler = async (event) => {
+console.log('Received event:', JSON.stringify(event, null, 2));
 
-// Definimos la ruta '/hello'
-app.get('/hello', (req, res) => {
-res.json({ message: '¡Hola desde Node.js y Express!' });
-});
+let message = 'Hello from your simulated serverless function!';
+let statusCode = 200;
+let responseBody = {
+input: event,
+};
 
-// Iniciamos el servidor
-app.listen(port, () => {
+if (event.action === 'login') {
+if (event.user) {
+message = `User "${event.user}" logged in successfully!`;
+responseBody.userStatus = 'logged_in';
+} else {
+statusCode = 400; // Bad Request
+message = 'Error: user field is required for a login action.';
+}
+} else if (event.action === 'logout') {
 
-console.log(`Servidor escuchando en http://localhost:${port}`);
-});
+message = 'User logged out successfully.';
+responseBody.userStatus = 'logged_out';
+} else if (event.action === 'getData') {
+message = 'Data retrieved successfully.';
+responseBody.data = {
+id: '12345',
+value: 'example_data'
+};
+} else {
+// Default response for an unrecognized action
+statusCode = 400; // Bad Request
+message = 'Error: Unrecognized action.';
+}
+
+const response = {
+statusCode: statusCode,
+body: JSON.stringify({
+message: message,
+...responseBody,
+}),
+};
+
+return response;
+};
